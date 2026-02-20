@@ -1,0 +1,39 @@
+\babel@toc {italian}{}\relax 
+\babel@toc {italian}{}\relax 
+\contentsline {section}{\numberline {1}Introduzione}{2}{section.1}%
+\contentsline {subsection}{\numberline {1.1}Obiettivo del Progetto}{2}{subsection.1.1}%
+\contentsline {subsection}{\numberline {1.2}Principi Guida}{2}{subsection.1.2}%
+\contentsline {subsection}{\numberline {1.3}Decisioni Architetturali Chiave}{2}{subsection.1.3}%
+\contentsline {section}{\numberline {2}Architettura Generale del Sistema}{2}{section.2}%
+\contentsline {subsection}{\numberline {2.1}Diagramma a Blocchi}{2}{subsection.2.1}%
+\contentsline {subsection}{\numberline {2.2}Flusso dei Dati}{3}{subsection.2.2}%
+\contentsline {section}{\numberline {3}Modulo 1: Connessione (WebSocket)}{3}{section.3}%
+\contentsline {subsection}{\numberline {3.1}Responsabilità Dettagliate}{3}{subsection.3.1}%
+\contentsline {subsection}{\numberline {3.2}Strutture Dati in Output}{4}{subsection.3.2}%
+\contentsline {subsection}{\numberline {3.3}Gestione WebSocket: Dettagli Implementativi}{4}{subsection.3.3}%
+\contentsline {subsubsection}{\numberline {3.3.1}Strategia di Connessione}{4}{subsubsection.3.3.1}%
+\contentsline {subsubsection}{\numberline {3.3.2}Normalizzazione Dati}{5}{subsubsection.3.3.2}%
+\contentsline {subsection}{\numberline {3.4}Gestione Rate Limiti}{6}{subsection.3.4}%
+\contentsline {section}{\numberline {4}Modulo 2: Rilevamento (Detection Engine)}{6}{section.4}%
+\contentsline {subsection}{\numberline {4.1}Responsabilità Dettagliate}{6}{subsection.4.1}%
+\contentsline {subsection}{\numberline {4.2}Allineamento Temporale}{7}{subsection.4.2}%
+\contentsline {subsection}{\numberline {4.3}Calcolo Spread e Opportunità}{7}{subsection.4.3}%
+\contentsline {subsection}{\numberline {4.4}Analisi Funding Rate}{9}{subsection.4.4}%
+\contentsline {section}{\numberline {5}Modulo 6: Logger e Persistenza (PostgreSQL)}{9}{section.5}%
+\contentsline {subsection}{\numberline {5.1}Schema Database Dettagliato}{9}{subsection.5.1}%
+\contentsline {subsection}{\numberline {5.2}Strategia di Campionamento Adattivo}{11}{subsection.5.2}%
+\contentsline {subsection}{\numberline {5.3}Data Access Layer per Analisi}{12}{subsection.5.3}%
+\contentsline {section}{\numberline {6}Mock Exchange per Testing}{13}{section.6}%
+\contentsline {subsection}{\numberline {6.1}Architettura del Mock Exchange}{13}{subsection.6.1}%
+\contentsline {subsection}{\numberline {6.2}Scenario di Test per Funding Rate Arbitrage}{15}{subsection.6.2}%
+\contentsline {subsection}{\numberline {6.3}Piano di Testing}{16}{subsection.6.3}%
+\contentsline {section}{\numberline {7}Domande Aperte per il Team}{18}{section.7}%
+\contentsline {subsection}{\numberline {7.1}Infrastruttura e Deployment}{18}{subsection.7.1}%
+\contentsline {subsection}{\numberline {7.2}Performance e Scalabilità}{18}{subsection.7.2}%
+\contentsline {subsection}{\numberline {7.3}Sicurezza}{18}{subsection.7.3}%
+\contentsline {subsection}{\numberline {7.4}Exchange Specifici}{18}{subsection.7.4}%
+\contentsline {subsection}{\numberline {7.5}Logging e Monitoring}{18}{subsection.7.5}%
+\contentsline {subsection}{\numberline {7.6}Sviluppo e Team}{19}{subsection.7.6}%
+\contentsline {subsection}{\numberline {7.7}Analisi Dati}{19}{subsection.7.7}%
+\contentsline {subsection}{\numberline {7.8}Business e Strategia}{19}{subsection.7.8}%
+\contentsline {section}{\numberline {8}Prossimi Passi}{19}{section.8}%

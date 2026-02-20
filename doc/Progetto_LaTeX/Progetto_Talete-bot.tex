@@ -1,0 +1,1121 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{geometry}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+
+\geometry{a4paper, margin=2.5cm}
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    urlcolor=blue,
+    pdftitle={Talete-bot: Piano di Lavoro},
+    pdfauthor={Team di Sviluppo}
+}
+
+\titleformat{\section}{\Large\bfseries\color{blue!70!black}}{\thesection}{1em}{}
+\titleformat{\subsection}{\large\bfseries\color{blue!60!black}}{\thesubsection}{1em}{}
+\titleformat{\subsubsection}{\bfseries\color{blue!50!black}}{\thesubsubsection}{1em}{}
+
+\lstdefinestyle{mystyle}{
+    backgroundcolor=\color{gray!10},
+    commentstyle=\color{green!60!black},
+    keywordstyle=\color{blue!80!black},
+    numberstyle=\tiny\color{gray},
+    stringstyle=\color{red!70!black},
+    basicstyle=\ttfamily\footnotesize,
+    breakatwhitespace=false,
+    breaklines=true,
+    captionpos=b,
+    keepspaces=true,
+    numbers=left,
+    numbersep=5pt,
+    showspaces=false,
+    showstringspaces=false,
+    showtabs=false,
+    tabsize=2,
+    frame=single
+}
+\lstset{style=mystyle}
+
+\pagestyle{fancy}
+\fancyhf{}
+\rhead{Talete-bot}
+\lhead{Piano di Lavoro}
+\rfoot{Pagina \thepage}
+
+\begin{document}
+
+\begin{titlepage}
+    \centering
+    \vspace*{3cm}
+    {\Huge\bfseries Talete-bot\par}
+    \vspace{1cm}
+    {\LARGE Bot per Arbitraggio di Funding Rate\par}
+    \vspace{1cm}
+    {\Large Piano di Lavoro e Architettura del Sistema\par}
+    \vfill
+    {\large Versione 1.0 -- \today\par}
+    \vspace{1cm}
+    {\large Team di Sviluppo\par}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+\section{Introduzione}
+
+\subsection{Obiettivo del Progetto}
+Talete-bot è un'applicazione progettata per automatizzare strategie di arbitraggio basate su funding rate nei mercati di futures perpetui di criptovalute. L'obiettivo è identificare e sfruttare le discrepanze nei tassi di funding tra exchange diversi (inizialmente Binance e Bybit) mantenendo una posizione delta-neutral.
+
+\subsection{Principi Guida}
+\begin{itemize}
+    \item \textbf{Modularità}: Architettura a moduli indipendenti e sostituibili
+    \item \textbf{Robustezza}: Gestione elegante di errori e situazioni di edge
+    \item \textbf{Estensibilità}: Facilità di aggiungere nuovi exchange e strategie
+    \item \textbf{Testabilità}: Design che permette testing approfondito con mock exchange
+    \item \textbf{Trasparenza}: Logging dettagliato per analisi e debugging
+\end{itemize}
+
+\subsection{Decisioni Architetturali Chiave}
+Dal meeting di team sono emerse le seguenti decisioni vincolanti:
+\begin{itemize}
+    \item \textbf{Comunicazione}: WebSocket (escludiamo REST per dati in tempo reale)
+    \item \textbf{Persistenza}: PostgreSQL (SQLite escluso per scalabilità e concorrenza)
+    \item \textbf{Linguaggio}: Python (confermato per ricchezza librerie e supporto asincrono)
+    \item \textbf{Architettura di connessione}: Ibrida, ma implementazione iniziale già in WebSocket
+\end{itemize}
+
+\section{Architettura Generale del Sistema}
+
+\subsection{Diagramma a Blocchi}
+
+\begin{verbatim}
+┌─────────────────────────────────────────────────────────────┐
+│                        EXTERNAL APIS                         │
+│              (Binance, Bybit, Altri Exchange)                │
+└───────────────────────────┬─────────────────────────────────┘
+                            │ WebSocket
+                            ▼
+┌─────────────────────────────────────────────────────────────┐
+│                      MODULO 1: CONNESSIONE                   │
+│  ┌───────────────────────────────────────────────────────┐  │
+│  │ WebSocketManager: gestione connessioni, riconnessioni │  │
+│  │ RateLimiter: controllo flusso richieste               │  │
+│  │ MessageParser: normalizzazione dati                   │  │
+│  └───────────────────────────────────────────────────────┘  │
+└───────────────────────────┬─────────────────────────────────┘
+                            │ TickerData, FundingData
+                            ▼
+┌─────────────────────────────────────────────────────────────┐
+│                      MODULO 2: RILEVAMENTO                   │
+│  ┌───────────────────────────────────────────────────────┐  │
+│  │ TemporalAligner: allineamento timestamp               │  │
+│  │ SpreadCalculator: calcolo spread tra exchange          │  │
+│  │ FundingAnalyzer: analisi differenziali funding rate   │  │
+│  │ FilterEngine: filtri e soglie di attivazione          │  │
+│  └───────────────────────────────────────────────────────┘  │
+└───────────────────────────┬─────────────────────────────────┘
+                            │ OpportunityData
+                            ▼
+┌─────────────────────────────────────────────────────────────┐
+│                      MODULO 3: DECISIONE                      │
+│  (Da sviluppare in fase successiva)                          │
+└─────────────────────────────────────────────────────────────┘
+                            │
+                            ▼
+┌─────────────────────────────────────────────────────────────┐
+│                      MODULO 6: LOGGER                         │
+│  ┌───────────────────────────────────────────────────────┐  │
+│  │ DataPersister: scrittura su PostgreSQL                │  │
+│  │ SamplingEngine: campionamento adattivo                │  │
+│  │ AnalyticsEngine: metriche in tempo reale              │  │
+│  │ HistoricalAccess: interfaccia per analisi              │  │
+│  └───────────────────────────────────────────────────────┘  │
+└─────────────────────────────────────────────────────────────┘
+                            │
+                            ▼
+                    ┌───────────────┐
+                    │  PostgreSQL   │
+                    │   Database    │
+                    └───────────────┘
+\end{verbatim}
+
+\subsection{Flusso dei Dati}
+\begin{enumerate}
+    \item I dati grezzi fluiscono dagli exchange al \textbf{Modulo 1} via WebSocket
+    \item Il \textbf{Modulo 1} normalizza i dati e li passa al \textbf{Modulo 2} e al \textbf{Modulo 6}
+    \item Il \textbf{Modulo 2} analizza i dati in tempo reale e genera opportunità
+    \item Il \textbf{Modulo 6} persiste sia i dati grezzi (campionati) che le opportunità
+    \item I moduli successivi (3-5) consumeranno le opportunità per l'esecuzione
+\end{enumerate}
+
+\section{Modulo 1: Connessione (WebSocket)}
+
+\subsection{Responsabilità Dettagliate}
+\begin{itemize}
+    \item Mantenere connessioni WebSocket persistenti con multiple exchange
+    \item Gestire autenticazione e sessione per stream privati (es. funding rates specifici per utente)
+    \item Implementare heartbeat e riconnessione automatica
+    \item Normalizzare i dati in ingresso in formati standardizzati
+    \item Gestire rate limits a livello di connessione
+    \item Bufferizzare dati in caso di disconnessione temporanea
+\end{itemize}
+
+\subsection{Strutture Dati in Output}
+
+\begin{lstlisting}[language=Python, caption=Strutture Dati Modulo 1]
+@dataclass
+class TickerData:
+    exchange: str                # "binance", "bybit"
+    symbol: str                  # "BTC/USDT"
+    bid: float                    # Miglior prezzo di acquisto
+    ask: float                    # Miglior prezzo di vendita
+    bid_qty: float                # Quantità al bid
+    ask_qty: float                # Quantità all'ask
+    mid_price: float              # (bid + ask) / 2
+    spread_pct: float             # (ask - bid) / mid * 100
+    timestamp: datetime           # Timestamp normalizzato (UTC)
+    exchange_timestamp: int       # Timestamp originale
+    sequence_id: int              # Per deduplicazione
+    connection_quality: float     # 0-1, basato su latenza
+
+@dataclass
+class FundingData:
+    exchange: str
+    symbol: str
+    funding_rate: float           # Tasso attuale (es. 0.0001)
+    predicted_rate: float         # Tasso previsto (se disponibile)
+    next_funding_time: datetime
+    interval_hours: int           # 8, 4, o 1
+    timestamp: datetime
+    premium_index: float          # Spread tra perp e spot
+
+@dataclass
+class OrderBookData:
+    exchange: str
+    symbol: str
+    bids: List[Tuple[float, float]]  # (prezzo, quantità)
+    asks: List[Tuple[float, float]]
+    timestamp: datetime
+    snapshot_id: str                 # Per tracciabilità
+\end{lstlisting}
+
+\subsection{Gestione WebSocket: Dettagli Implementativi}
+
+\subsubsection{Strategia di Connessione}
+Per ogni exchange e per ogni tipo di stream (ticker, funding, orderbook) avremo:
+
+\begin{lstlisting}[language=Python, caption=Gestione WebSocket]
+class WebSocketConnection:
+    def __init__(self, exchange, stream_type, handlers):
+        self.url = self._get_endpoint(exchange, stream_type)
+        self.websocket = None
+        self.reconnect_attempts = 0
+        self.max_reconnect_attempts = 5
+        self.backoff_factor = 2  # backoff esponenziale
+        self.handlers = handlers  # callback per dati
+        self.buffer = deque(maxlen=1000)  # buffer per disconnessioni
+        
+    async def connect(self):
+        """Stabilisce connessione con backoff esponenziale"""
+        while self.reconnect_attempts < self.max_reconnect_attempts:
+            try:
+                self.websocket = await websockets.connect(self.url)
+                self.reconnect_attempts = 0
+                asyncio.create_task(self._heartbeat())
+                asyncio.create_task(self._receive_loop())
+                return
+            except Exception as e:
+                self.reconnect_attempts += 1
+                wait_time = self.backoff_factor ** self.reconnect_attempts
+                await asyncio.sleep(wait_time)
+                
+    async def _receive_loop(self):
+        """Loop principale di ricezione messaggi"""
+        try:
+            async for message in self.websocket:
+                parsed = self._parse_message(message)
+                # Invia a tutti gli handlers registrati
+                for handler in self.handlers:
+                    await handler(parsed)
+                # Buffer per eventuali riconnessioni
+                self.buffer.append(parsed)
+        except websockets.exceptions.ConnectionClosed:
+            await self._handle_disconnection()
+\end{lstlisting}
+
+\subsubsection{Normalizzazione Dati}
+Ogni exchange ha formati diversi. Implementiamo adapter specifici:
+
+\begin{lstlisting}[language=Python, caption=Normalizzatori per Exchange]
+class BinanceNormalizer:
+    @staticmethod
+    def to_ticker_data(raw_message):
+        """Converte messaggio Binance in TickerData standard"""
+        return TickerData(
+            exchange="binance",
+            symbol=raw_message['s'],
+            bid=float(raw_message['b']),
+            ask=float(raw_message['a']),
+            bid_qty=float(raw_message['B']),
+            ask_qty=float(raw_message['A']),
+            mid_price=(float(raw_message['b']) + float(raw_message['a']))/2,
+            spread_pct=(float(raw_message['a'])-float(raw_message['b']))/float(raw_message['b'])*100,
+            timestamp=datetime.utcnow(),
+            exchange_timestamp=raw_message['E'],
+            sequence_id=raw_message.get('u', 0),
+            connection_quality=1.0
+        )
+
+class BybitNormalizer:
+    @staticmethod
+    def to_ticker_data(raw_message):
+        """Converte messaggio Bybit in TickerData standard"""
+        data = raw_message['data']
+        return TickerData(
+            exchange="bybit",
+            symbol=data['symbol'],
+            bid=float(data['bid1']),
+            ask=float(data['ask1']),
+            bid_qty=float(data['bid1_size']),
+            ask_qty=float(data['ask1_size']),
+            mid_price=(float(data['bid1']) + float(data['ask1']))/2,
+            spread_pct=(float(data['ask1'])-float(data['bid1']))/float(data['bid1'])*100,
+            timestamp=datetime.utcnow(),
+            exchange_timestamp=data['timestamp'],
+            sequence_id=data['seq'],
+            connection_quality=1.0
+        )
+\end{lstlisting}
+
+\subsection{Gestione Rate Limiti}
+Nonostante WebSocket riduca il problema, dobbiamo comunque gestire:
+
+\begin{itemize}
+    \item Limiti di connessioni simultanee per IP
+    \item Limiti di sottoscrizione a stream
+    \item Throttling lato exchange (messaggi al secondo)
+\end{itemize}
+
+\begin{lstlisting}[language=Python, caption=Rate Limiter per WebSocket]
+class WebSocketRateLimiter:
+    def __init__(self, max_messages_per_second=10):
+        self.max_rate = max_messages_per_second
+        self.tokens = max_messages_per_second
+        self.last_refill = time.time()
+        self.lock = asyncio.Lock()
+        
+    async def acquire(self):
+        """Token bucket pattern per rate limiting"""
+        async with self.lock:
+            now = time.time()
+            elapsed = now - self.last_refill
+            self.tokens += elapsed * self.max_rate
+            self.last_refill = now
+            
+            if self.tokens > self.max_rate:
+                self.tokens = self.max_rate
+                
+            if self.tokens >= 1:
+                self.tokens -= 1
+                return True
+            else:
+                wait_time = (1 - self.tokens) / self.max_rate
+                await asyncio.sleep(wait_time)
+                self.tokens = 0
+                return True
+\end{lstlisting}
+
+\section{Modulo 2: Rilevamento (Detection Engine)}
+
+\subsection{Responsabilità Dettagliate}
+\begin{itemize}
+    \item Allineamento temporale dei dati provenienti da exchange diversi
+    \item Calcolo dello spread e identificazione opportunità
+    \item Analisi differenziale dei funding rate
+    \item Filtraggio opportunità basato su soglie configurabili
+    \item Calcolo di metriche di confidenza per ogni opportunità
+    \item Rilevamento di anomalie e condizioni di mercato
+\end{itemize}
+
+\subsection{Allineamento Temporale}
+
+\begin{lstlisting}[language=Python, caption=TemporalAlignmentEngine]
+class TemporalAlignmentEngine:
+    def __init__(self, max_age_ms=500):
+        self.buffers = defaultdict(lambda: deque(maxlen=100))
+        self.max_age_ms = max_age_ms
+        
+    async def add_ticker(self, ticker: TickerData):
+        """Aggiunge un ticker al buffer appropriato"""
+        key = (ticker.exchange, ticker.symbol)
+        self.buffers[key].append(ticker)
+        
+    def get_aligned_pair(self, exchange_a: str, exchange_b: str, 
+                         symbol: str) -> Optional[Tuple[TickerData, TickerData]]:
+        """Trova la coppia di ticker temporalmente allineata"""
+        buffer_a = self.buffers[(exchange_a, symbol)]
+        buffer_b = self.buffers[(exchange_b, symbol)]
+        
+        if not buffer_a or not buffer_b:
+            return None
+            
+        # Prendi i più recenti
+        latest_a = buffer_a[-1]
+        latest_b = buffer_b[-1]
+        
+        # Calcola differenza temporale
+        time_diff = abs((latest_a.timestamp - latest_b.timestamp).total_seconds() * 1000)
+        
+        if time_diff < self.max_age_ms:
+            return (latest_a, latest_b)
+            
+        # Se troppo distanti, cerca nel buffer
+        return self._find_closest_pair(buffer_a, buffer_b, self.max_age_ms)
+\end{lstlisting}
+
+\subsection{Calcolo Spread e Opportunità}
+
+\begin{lstlisting}[language=Python, caption=OpportunityDetector]
+@dataclass
+class Opportunity:
+    timestamp: datetime
+    symbol: str
+    buy_exchange: str
+    sell_exchange: str
+    buy_price: float
+    sell_price: float
+    spread_abs: float
+    spread_pct: float
+    buy_liquidity: float
+    sell_liquidity: float
+    max_position_size: float
+    estimated_profit_before_fees: float
+    estimated_profit_after_fees: float
+    confidence_score: float  # 0-1
+    funding_rate_diff: Optional[float]
+    time_to_next_funding: Optional[float]
+
+class OpportunityDetector:
+    def __init__(self, min_spread_pct=0.2, min_liquidity_usd=1000):
+        self.min_spread_pct = min_spread_pct
+        self.min_liquidity_usd = min_liquidity_usd
+        self.fee_model = FeeModel()  # Stima commissioni
+        
+    def detect_arbitrage(self, ticker_a: TickerData, 
+                         ticker_b: TickerData) -> Optional[Opportunity]:
+        """Rileva opportunità di arbitraggio tra due ticker"""
+        
+        # Caso 1: Comprare su A (ask), vendere su B (bid)
+        if ticker_b.bid > ticker_a.ask:
+            spread_abs = ticker_b.bid - ticker_a.ask
+            spread_pct = (spread_abs / ticker_a.ask) * 100
+            buy_exchange = ticker_a.exchange
+            sell_exchange = ticker_b.exchange
+            buy_price = ticker_a.ask
+            sell_price = ticker_b.bid
+            buy_liquidity = ticker_a.ask_qty
+            sell_liquidity = ticker_b.bid_qty
+            
+        # Caso 2: Comprare su B, vendere su A
+        elif ticker_a.bid > ticker_b.ask:
+            spread_abs = ticker_a.bid - ticker_b.ask
+            spread_pct = (spread_abs / ticker_b.ask) * 100
+            buy_exchange = ticker_b.exchange
+            sell_exchange = ticker_a.exchange
+            buy_price = ticker_b.ask
+            sell_price = ticker_a.bid
+            buy_liquidity = ticker_b.ask_qty
+            sell_liquidity = ticker_a.bid_qty
+        else:
+            return None
+            
+        # Applica filtri
+        if spread_pct < self.min_spread_pct:
+            return None
+            
+        max_position = min(buy_liquidity, sell_liquidity)
+        if max_position * buy_price < self.min_liquidity_usd:
+            return None
+            
+        # Calcola profitto stimato dopo commissioni
+        fees = self.fee_model.estimate_total_fees(
+            buy_exchange, sell_exchange, max_position * buy_price
+        )
+        profit_after_fees = (spread_abs * max_position) - fees
+        
+        return Opportunity(
+            timestamp=datetime.utcnow(),
+            symbol=ticker_a.symbol,
+            buy_exchange=buy_exchange,
+            sell_exchange=sell_exchange,
+            buy_price=buy_price,
+            sell_price=sell_price,
+            spread_abs=spread_abs,
+            spread_pct=spread_pct,
+            buy_liquidity=buy_liquidity,
+            sell_liquidity=sell_liquidity,
+            max_position_size=max_position,
+            estimated_profit_before_fees=spread_abs * max_position,
+            estimated_profit_after_fees=profit_after_fees,
+            confidence_score=self._calculate_confidence(ticker_a, ticker_b),
+            funding_rate_diff=None,
+            time_to_next_funding=None
+        )
+\end{lstlisting}
+
+\subsection{Analisi Funding Rate}
+
+\begin{lstlisting}[language=Python, caption=FundingRateAnalyzer]
+class FundingRateAnalyzer:
+    def __init__(self, min_annual_yield=0.05):  # 5% annuo minimo
+        self.min_annual_yield = min_annual_yield
+        
+    def analyze_funding_opportunity(self, funding_a: FundingData, 
+                                   funding_b: FundingData) -> Optional[Dict]:
+        """Analizza opportunità basata su differenziale funding rate"""
+        
+        if funding_a.funding_rate > funding_b.funding_rate:
+            # Short su A (ricevi funding), Long su B (paghi meno)
+            short_exchange = funding_a.exchange
+            long_exchange = funding_b.exchange
+            net_funding = funding_a.funding_rate - funding_b.funding_rate
+        else:
+            # Short su B, Long su A
+            short_exchange = funding_b.exchange
+            long_exchange = funding_a.exchange
+            net_funding = funding_b.funding_rate - funding_a.funding_rate
+            
+        # Calcola rendimento annualizzato
+        payments_per_day = 24 / funding_a.interval_hours
+        daily_yield = net_funding * payments_per_day
+        annual_yield = daily_yield * 365
+        
+        if annual_yield < self.min_annual_yield:
+            return None
+            
+        return {
+            'short_exchange': short_exchange,
+            'long_exchange': long_exchange,
+            'net_funding_per_period': net_funding,
+            'annualized_yield': annual_yield,
+            'next_funding_time': max(funding_a.next_funding_time, 
+                                     funding_b.next_funding_time),
+            'confidence': self._calculate_confidence(funding_a, funding_b)
+        }
+        
+    def _calculate_confidence(self, fa: FundingData, fb: FundingData) -> float:
+        """Calcola confidenza basata su storico e volatilità"""
+        # Implementazione con analisi storica
+        pass
+\end{lstlisting}
+
+\section{Modulo 6: Logger e Persistenza (PostgreSQL)}
+
+\subsection{Schema Database Dettagliato}
+
+\begin{lstlisting}[language=SQL, caption=Schema PostgreSQL]
+-- Tabella per i ticker (dati campionati)
+CREATE TABLE tickers (
+    id BIGSERIAL PRIMARY KEY,
+    exchange VARCHAR(20) NOT NULL,
+    symbol VARCHAR(20) NOT NULL,
+    bid DECIMAL(20, 8) NOT NULL,
+    ask DECIMAL(20, 8) NOT NULL,
+    bid_qty DECIMAL(20, 8),
+    ask_qty DECIMAL(20, 8),
+    mid_price DECIMAL(20, 8) NOT NULL,
+    spread_pct DECIMAL(10, 4),
+    timestamp TIMESTAMPTZ NOT NULL,
+    exchange_timestamp BIGINT,
+    sampling_level VARCHAR(10) DEFAULT '1s',  -- 'raw', '1s', '10s', '1min'
+    created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- Indici per query efficienti
+CREATE INDEX idx_tickers_time ON tickers(timestamp);
+CREATE INDEX idx_tickers_exch_sym ON tickers(exchange, symbol);
+CREATE INDEX idx_tickers_sampling ON tickers(sampling_level);
+CREATE INDEX idx_tickers_time_exch ON tickers(timestamp, exchange, symbol);
+
+-- Partizionamento per data (performance)
+CREATE TABLE tickers_2026_01 PARTITION OF tickers
+    FOR VALUES FROM ('2026-01-01') TO ('2026-02-01');
+
+-- Tabella funding rates
+CREATE TABLE funding_rates (
+    id BIGSERIAL PRIMARY KEY,
+    exchange VARCHAR(20) NOT NULL,
+    symbol VARCHAR(20) NOT NULL,
+    funding_rate DECIMAL(20, 8) NOT NULL,
+    predicted_rate DECIMAL(20, 8),
+    next_funding_time TIMESTAMPTZ NOT NULL,
+    interval_hours INTEGER NOT NULL,
+    premium_index DECIMAL(20, 8),
+    timestamp TIMESTAMPTZ NOT NULL,
+    created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE INDEX idx_funding_time ON funding_rates(timestamp);
+CREATE INDEX idx_funding_next ON funding_rates(next_funding_time);
+
+-- Tabella opportunità rilevate
+CREATE TABLE opportunities (
+    id BIGSERIAL PRIMARY KEY,
+    timestamp TIMESTAMPTZ NOT NULL,
+    symbol VARCHAR(20) NOT NULL,
+    buy_exchange VARCHAR(20) NOT NULL,
+    sell_exchange VARCHAR(20) NOT NULL,
+    buy_price DECIMAL(20, 8) NOT NULL,
+    sell_price DECIMAL(20, 8) NOT NULL,
+    spread_abs DECIMAL(20, 8) NOT NULL,
+    spread_pct DECIMAL(10, 4) NOT NULL,
+    max_position_size DECIMAL(20, 8) NOT NULL,
+    estimated_profit_before_fees DECIMAL(20, 8),
+    estimated_profit_after_fees DECIMAL(20, 8),
+    confidence_score DECIMAL(5, 4),
+    funding_rate_diff DECIMAL(20, 8),
+    time_to_next_funding INTEGER,  -- in secondi
+    was_executed BOOLEAN DEFAULT FALSE,
+    executed_profit DECIMAL(20, 8),
+    execution_time TIMESTAMPTZ,
+    execution_id VARCHAR(100),  -- per collegare esecuzione
+    created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE INDEX idx_opp_time ON opportunities(timestamp);
+CREATE INDEX idx_opp_executed ON opportunities(was_executed);
+CREATE INDEX idx_opp_spread ON opportunities(spread_pct);
+
+-- Tabella per sessioni di esecuzione
+CREATE TABLE execution_sessions (
+    id VARCHAR(100) PRIMARY KEY,
+    strategy_name VARCHAR(50),
+    start_time TIMESTAMPTZ NOT NULL,
+    end_time TIMESTAMPTZ,
+    initial_capital DECIMAL(20, 8),
+    final_capital DECIMAL(20, 8),
+    status VARCHAR(20),  -- 'open', 'closed', 'failed'
+    notes TEXT,
+    created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- Tabella per metriche di sistema
+CREATE TABLE system_metrics (
+    id BIGSERIAL PRIMARY KEY,
+    metric_name VARCHAR(50) NOT NULL,
+    metric_value DECIMAL(20, 8) NOT NULL,
+    tags JSONB,  -- per dimensioni aggiuntive
+    timestamp TIMESTAMPTZ NOT NULL
+);
+
+CREATE INDEX idx_metrics_name_time ON system_metrics(metric_name, timestamp);
+\end{lstlisting}
+
+\subsection{Strategia di Campionamento Adattivo}
+
+\begin{lstlisting}[language=Python, caption=AdaptiveSampler]
+class AdaptiveSampler:
+    def __init__(self, db_pool):
+        self.db = db_pool
+        self.volatility_window = deque(maxlen=60)  # ultimi 60 ticker
+        self.last_sample_time = defaultdict(datetime.utcnow)
+        
+    async def should_sample(self, ticker: TickerData) -> Tuple[bool, str]:
+        """Decide se campionare e a che livello"""
+        
+        # Calcola volatilità recente
+        self.volatility_window.append(ticker.mid_price)
+        if len(self.volatility_window) < 10:
+            return True, 'raw'  # bootstrap
+            
+        volatility = self._calculate_volatility()
+        
+        # Determina livello di campionamento
+        now = datetime.utcnow()
+        last = self.last_sample_time[ticker.exchange]
+        time_since_last = (now - last).total_seconds()
+        
+        if volatility > 0.01:  # Alta volatilità (>1%)
+            # Campiona tutto
+            self.last_sample_time[ticker.exchange] = now
+            return True, 'raw'
+            
+        elif volatility > 0.001:  # Media volatilità (0.1-1%)
+            # Campiona ogni 10 secondi
+            if time_since_last >= 10:
+                self.last_sample_time[ticker.exchange] = now
+                return True, '10s'
+            return False, None
+            
+        else:  # Bassa volatilità (<0.1%)
+            # Campiona ogni minuto
+            if time_since_last >= 60:
+                self.last_sample_time[ticker.exchange] = now
+                return True, '1min'
+            return False, None
+            
+    def _calculate_volatility(self) -> float:
+        """Calcola volatilità come deviazione standard dei rendimenti"""
+        prices = list(self.volatility_window)
+        returns = [(prices[i] - prices[i-1]) / prices[i-1] 
+                   for i in range(1, len(prices))]
+        return np.std(returns) if returns else 0
+\end{lstlisting}
+
+\subsection{Data Access Layer per Analisi}
+
+\begin{lstlisting}[language=Python, caption=HistoricalDataAccess]
+class HistoricalDataAccess:
+    def __init__(self, db_pool):
+        self.db = db_pool
+        
+    async def get_price_series(self, exchange: str, symbol: str,
+                              start: datetime, end: datetime,
+                              resolution: str = 'auto') -> pd.DataFrame:
+        """Recupera serie storica con risoluzione appropriata"""
+        
+        if resolution == 'auto':
+            resolution = self._choose_resolution(start, end)
+            
+        query = """
+        SELECT 
+            time_bucket(:bucket, timestamp) as bucket,
+            exchange,
+            symbol,
+            AVG(mid_price) as avg_price,
+            MIN(mid_price) as min_price,
+            MAX(mid_price) as max_price,
+            STDDEV(mid_price) as price_volatility,
+            COUNT(*) as sample_count
+        FROM tickers
+        WHERE exchange = :exchange
+          AND symbol = :symbol
+          AND timestamp BETWEEN :start AND :end
+          AND sampling_level <= :resolution
+        GROUP BY bucket, exchange, symbol
+        ORDER BY bucket
+        """
+        
+        bucket_map = {
+            'raw': '1 second',
+            '10s': '10 seconds',
+            '1min': '1 minute',
+            '1hour': '1 hour'
+        }
+        
+        async with self.db.acquire() as conn:
+            df = await conn.execute(query, {
+                'bucket': bucket_map[resolution],
+                'exchange': exchange,
+                'symbol': symbol,
+                'start': start,
+                'end': end,
+                'resolution': resolution
+            })
+            return df.fetch_dataframe()
+            
+    def _choose_resolution(self, start: datetime, end: datetime) -> str:
+        """Sceglie risoluzione in base all'intervallo"""
+        duration = end - start
+        if duration < timedelta(hours=1):
+            return 'raw'
+        elif duration < timedelta(days=1):
+            return '10s'
+        elif duration < timedelta(days=7):
+            return '1min'
+        else:
+            return '1hour'
+            
+    async def get_spread_analysis(self, exchange_a: str, exchange_b: str,
+                                  symbol: str, days: int = 7) -> Dict:
+        """Analisi statistica degli spread tra due exchange"""
+        query = """
+        WITH spreads AS (
+            SELECT 
+                time_bucket('1 minute', a.timestamp) as minute,
+                AVG(a.bid - b.ask) as avg_spread,
+                MAX(a.bid - b.ask) as max_spread,
+                PERCENTILE_CONT(0.95) WITHIN GROUP (ORDER BY a.bid - b.ask) as p95_spread
+            FROM tickers a
+            JOIN tickers b ON time_bucket('1 minute', a.timestamp) = time_bucket('1 minute', b.timestamp)
+            WHERE a.exchange = :exchange_a
+              AND b.exchange = :exchange_b
+              AND a.symbol = :symbol
+              AND b.symbol = :symbol
+              AND a.timestamp > NOW() - INTERVAL ':days days'
+            GROUP BY minute
+        )
+        SELECT 
+            AVG(avg_spread) as mean_spread,
+            STDDEV(avg_spread) as spread_volatility,
+            MAX(max_spread) as historical_max,
+            AVG(p95_spread) as typical_max_spread,
+            COUNT(*) as sample_minutes
+        FROM spreads
+        """
+        
+        # Esegui query e restituisci risultati
+        pass
+\end{lstlisting}
+
+\section{Mock Exchange per Testing}
+
+\subsection{Architettura del Mock Exchange}
+
+\begin{lstlisting}[language=Python, caption=MockExchange Architecture]
+class MockExchange:
+    """Simulatore completo di un exchange crypto"""
+    
+    def __init__(self, name: str, initial_price: float = 50000):
+        self.name = name
+        self.price_generator = PriceGenerator(initial_price)
+        self.order_book = OrderBookSimulator(initial_price)
+        self.funding_engine = FundingEngine()
+        self.websocket_server = None
+        self.rest_server = None
+        self.connected_clients = []
+        
+    async def start(self):
+        """Avvia i server mock (WebSocket e REST)"""
+        self.websocket_server = await websockets.serve(
+            self._handle_websocket,
+            'localhost',
+            8765 + hash(self.name) % 1000
+        )
+        # Avvia anche server REST finto...
+        
+    async def _handle_websocket(self, websocket, path):
+        """Gestisce connessioni WebSocket simulate"""
+        client_id = id(websocket)
+        self.connected_clients.append(websocket)
+        
+        try:
+            # Invia stream di ticker simulati
+            while True:
+                ticker = self.price_generator.next_ticker()
+                await websocket.send(json.dumps(ticker))
+                await asyncio.sleep(1)  # 1 ticker al secondo
+        except:
+            self.connected_clients.remove(websocket)
+            
+    def set_scenario(self, scenario_name: str):
+        """Imposta uno scenario predefinito"""
+        scenarios = {
+            'normal': self._scenario_normal,
+            'widening_spread': self._scenario_widening_spread,
+            'funding_spike': self._scenario_funding_spike,
+            'flash_crash': self._scenario_flash_crash,
+            'recovery': self._scenario_recovery
+        }
+        scenarios[scenario_name]()
+
+class PriceGenerator:
+    """Genera prezzi con pattern realistici"""
+    
+    def __init__(self, base_price: float):
+        self.base_price = base_price
+        self.current_price = base_price
+        self.trend = 0
+        self.volatility = 0.001
+        self.time = 0
+        
+    def next_ticker(self) -> Dict:
+        """Genera prossimo ticker con mean reversion e pattern"""
+        self.time += 1
+        
+        # Random walk con mean reversion
+        drift = (self.base_price - self.current_price) * 0.0001
+        shock = np.random.normal(0, self.volatility)
+        self.current_price *= (1 + drift + shock)
+        
+        # Aggiungi pattern orari
+        hour = (self.time // 3600) % 24
+        if 14 <= hour <= 16:  # Ora di alta volatilità
+            self.current_price *= (1 + np.random.normal(0, 0.002))
+            
+        # Genera bid/ask con spread realistico
+        spread = self.current_price * 0.0002  # 0.02% spread
+        bid = self.current_price - spread/2
+        ask = self.current_price + spread/2
+        
+        return {
+            's': 'BTC/USDT',
+            'b': str(bid),
+            'a': str(ask),
+            'B': str(10 + np.random.random() * 5),  # bid qty
+            'A': str(10 + np.random.random() * 5),  # ask qty
+            'E': int(time.time() * 1000)
+        }
+\end{lstlisting}
+
+\subsection{Scenario di Test per Funding Rate Arbitrage}
+
+\begin{lstlisting}[language=Python, caption=FundingRateTestScenario]
+class FundingRateTestScenario:
+    """Scenario specifico per testare strategie di funding rate"""
+    
+    def __init__(self):
+        self.binance_mock = MockExchange('binance', 50000)
+        self.bybit_mock = MockExchange('bybit', 50000)
+        self.bot = ArbitrageBot()  # Il nostro bot da testare
+        
+    async def run_funding_opportunity_test(self):
+        """Simula un'opportunità di funding rate che dura 30 minuti"""
+        
+        # Configura funding rates differenti
+        self.binance_mock.funding_engine.set_rate(0.0006)  # 0.06%
+        self.bybit_mock.funding_engine.set_rate(0.0001)    # 0.01%
+        
+        # Avvia gli exchange mock
+        await self.binance_mock.start()
+        await self.bybit_mock.start()
+        
+        # Connetti il bot agli exchange mock
+        await self.bot.connect_exchange('binance', 'ws://localhost:8765')
+        await self.bot.connect_exchange('bybit', 'ws://localhost:8766')
+        
+        # Monitora per 30 minuti simulati
+        opportunities_detected = []
+        
+        for minute in range(30):
+            # Avanza di 1 minuto simulato
+            await asyncio.sleep(0.1)  # 0.1s = 1 minuto simulato
+            
+            # Raccogli opportunità rilevate dal bot
+            opps = self.bot.get_detected_opportunities()
+            opportunities_detected.extend(opps)
+            
+            # Verifica che il funding rate differential venga rilevato
+            if opps:
+                for opp in opps:
+                    assert opp['type'] == 'funding_rate'
+                    assert opp['short_exchange'] == 'binance'
+                    assert opp['long_exchange'] == 'bybit'
+                    assert opp['annualized_yield'] > 0.05  # >5%
+                    
+        # Verifica statistiche
+        assert len(opportunities_detected) > 0
+        print(f"Rilevate {len(opportunities_detected)} opportunità in 30 minuti")
+        
+    async def test_execution_and_pnl(self):
+        """Testa esecuzione e profitto dopo 8 ore simulate"""
+        
+        # Configura scenario
+        self.binance_mock.funding_engine.set_rate(0.0006)
+        self.bybit_mock.funding_engine.set_rate(0.0001)
+        
+        # Avvia bot in modalità esecuzione
+        await self.bot.start_trading()
+        
+        # Simula 8 ore (periodo funding)
+        for hour in range(8):
+            await asyncio.sleep(1)  # 1s = 1 ora simulata
+            
+            if hour == 0:
+                # Dovrebbe aprire posizione
+                assert self.bot.has_open_position('binance')
+                assert self.bot.has_open_position('bybit')
+                
+            if hour == 7:
+                # Prima del funding, dovrebbe chiudere
+                funding_result = await self.bot.collect_funding()
+                assert funding_result['net_profit'] > 0
+                
+        # Verifica PnL finale
+        pnl = self.bot.get_total_pnl()
+        expected_pnl = 10000 * (0.0006 - 0.0001) * 3  # 3 funding periods
+        assert abs(pnl - expected_pnl) < expected_pnl * 0.1  # 10% tolleranza
+\end{lstlisting}
+
+\subsection{Piano di Testing}
+
+\begin{lstlisting}[language=Python, caption=TestSuite]
+class TestSuite:
+    """Suite completa di test per Talete-bot"""
+    
+    def __init__(self):
+        self.mock_exchange_a = MockExchange('exchange_a')
+        self.mock_exchange_b = MockExchange('exchange_b')
+        self.bot = ArbitrageBot()
+        
+    async def run_all_tests(self):
+        """Esegue tutti i test in sequenza"""
+        
+        tests = [
+            self.test_connection_module(),
+            self.test_detection_module(),
+            self.test_logger_module(),
+            self.test_funding_rate_detection(),
+            self.test_price_arbitrage_detection(),
+            self.test_temporal_alignment(),
+            self.test_adaptive_sampling(),
+            self.test_error_handling(),
+            self.test_reconnection_logic(),
+            self.test_performance_under_load()
+        ]
+        
+        results = await asyncio.gather(*tests)
+        
+        print(f"\n=== RESULTATI TEST ===")
+        for name, passed, time in results:
+            status = "✅ PASSATO" if passed else "❌ FALLITO"
+            print(f"{status} - {name} ({time:.2f}s)")
+            
+    async def test_connection_module(self):
+        """Testa Modulo 1: Connessione WebSocket"""
+        start = time.time()
+        
+        # Connetti agli exchange mock
+        await self.bot.connect('exchange_a', self.mock_exchange_a.websocket_url)
+        await self.bot.connect('exchange_b', self.mock_exchange_b.websocket_url)
+        
+        # Verifica connessione
+        assert self.bot.is_connected('exchange_a')
+        assert self.bot.is_connected('exchange_b')
+        
+        # Verifica ricezione dati
+        await asyncio.sleep(2)
+        ticker_a = self.bot.get_last_ticker('exchange_a', 'BTC/USDT')
+        ticker_b = self.bot.get_last_ticker('exchange_b', 'BTC/USDT')
+        
+        assert ticker_a is not None
+        assert ticker_b is not None
+        assert abs(ticker_a.mid_price - 50000) < 1000
+        
+        # Test riconnessione
+        self.mock_exchange_a.simulate_disconnect()
+        await asyncio.sleep(1)
+        assert self.bot.is_connected('exchange_a')
+        
+        return ('connection_module', True, time.time() - start)
+        
+    async def test_detection_module(self):
+        """Testa Modulo 2: Rilevamento Opportunità"""
+        start = time.time()
+        
+        # Configura spread artificiale
+        self.mock_exchange_a.price_generator.set_price(50100)
+        self.mock_exchange_b.price_generator.set_price(50000)
+        
+        await asyncio.sleep(2)
+        
+        # Verifica rilevamento
+        opportunities = self.bot.detect_opportunities()
+        assert len(opportunities) > 0
+        
+        opp = opportunities[0]
+        assert opp.spread_pct > 0.19  # ~0.2%
+        assert opp.buy_exchange == 'exchange_b'
+        assert opp.sell_exchange == 'exchange_a'
+        
+        return ('detection_module', True, time.time() - start)
+\end{lstlisting}
+
+\section{Domande Aperte per il Team}
+
+\subsection{Infrastruttura e Deployment}
+\begin{itemize}
+    \item \textbf{Containerizzazione}: Docker o Kubernetes per deployment?
+    \item \textbf{Orchestrazione}: Gestiamo manualmente o usiamo strumenti come Ansible?
+    \item \textbf{Cloud Provider}: Preferenze per AWS/GCP/Azure? O on-premise?
+    \item \textbf{High Availability}: Necessario multi-region o basta singola istanza?
+    \item \textbf{Backup}: Strategia per backup database (WAL archiving, point-in-time recovery)?
+\end{itemize}
+
+\subsection{Performance e Scalabilità}
+\begin{itemize}
+    \item \textbf{Carico atteso}: Quante coppie di exchange/simboli monitoriamo inizialmente?
+    \item \textbf{Crescita}: Come scaliamo da 2 a 10 exchange? Da 2 a 50 simboli?
+    \item \textbf{PostgreSQL tuning}: Necessario connection pooling (PgBouncer)?
+    \item \textbf{Caching}: Redis per dati in tempo reale o direttamente da PostgreSQL?
+    \item \textbf{Asincronia}: asyncio sufficiente o necessario multiprocessing per CPU-intensive?
+\end{itemize}
+
+\subsection{Sicurezza}
+\begin{itemize}
+    \item \textbf{Gestione segreti}: Come gestiamo API key (Hashicorp Vault, AWS Secrets Manager)?
+    \item \textbf{Network security}: VPN per accesso al database? Firewall rules?
+    \item \textbf{Audit logging}: Tracciare accessi e modifiche sensibili?
+    \item \textbf{Compliance}: GDPR per dati europei? Altri regolamenti?
+\end{itemize}
+
+\subsection{Exchange Specifici}
+\begin{itemize}
+    \item \textbf{WebSocket endpoints}: Documentazione completa per tutti gli exchange target?
+    \item \textbf{Rate limits}: Limiti specifici per WebSocket (connessioni, subscriptions)?
+    \item \textbf{Funding rate API}: Tutti gli exchange forniscono stream in tempo reale?
+    \item \textbf{Testnet}: Disponibilità di ambienti di test per tutti gli exchange?
+\end{itemize}
+
+\subsection{Logging e Monitoring}
+\begin{itemize}
+    \item \textbf{Log aggregation}: ELK stack, Loki, o semplice file?
+    \item \textbf{Metrics}: Prometheus + Grafana per metriche di sistema?
+    \item \textbf{Alerting}: Soglie di allarme (disconnessioni, errori, opportunità perse)?
+    \item \textbf{Tracing}: Necessario distributed tracing per debug?
+\end{itemize}
+
+\subsection{Sviluppo e Team}
+\begin{itemize}
+    \item \textbf{Git workflow}: GitHub Flow? Git Flow? Come gestiamo i rami?
+    \item \textbf{Code review}: Policy obbligatoria? Strumenti (GitHub PR)?
+    \item \textbf{Documentazione}: Come manteniamo aggiornata la docs (MkDocs, Sphinx)?
+    \item \textbf{Versioning}: Semantic versioning per il bot?
+\end{itemize}
+
+\subsection{Analisi Dati}
+\begin{itemize}
+    \item \textbf{Strumenti analisi}: Pandas/NumPy sufficienti o necessario data warehouse?
+    \item \textbf{Machine Learning}: Prevediamo di usare ML per ottimizzare strategie?
+    \item \textbf{Feature store}: Necessario per ML features?
+    \item \textbf{Data visualization}: Strumenti per esplorare i dati (Metabase, Superset)?
+\end{itemize}
+
+\subsection{Business e Strategia}
+\begin{itemize}
+    \item \textbf{Capital allocation}: Come dividiamo il capitale tra più strategie?
+    \item \textbf{Risk limits}: Soglie di perdita giornaliera? Stop-loss globale?
+    \item \textbf{Performance metrics}: Sharpe ratio, max drawdown, win rate?
+    \item \textbf{Reporting}: Frequenza e formato dei report di performance?
+\end{itemize}
+
+\section{Prossimi Passi}
+
+\begin{enumerate}
+    \item \textbf{Validare l'architettura} con tutto il team (focus su domande aperte)
+    \item \textbf{Setup ambiente di sviluppo} (repository, CI/CD base, container)
+    \item \textbf{Sviluppare Mock Exchange} come foundation per testing
+    \item \textbf{Implementare Modulo 1} (WebSocket) con test coverage
+    \item \textbf{Implementare Modulo 6} (PostgreSQL + campionamento)
+    \item \textbf{Implementare Modulo 2} (rilevamento) con test su mock
+    \item \textbf{Integrazione continua} e review architetturale
+    \item \textbf{Deployment in testnet} con capitali minimi
+    \item \textbf{Validazione performance} e ottimizzazioni
+    \item \textbf{Go live} con capitali reali e monitoraggio stretto
+\end{enumerate}
+
+\section*{Appendice: Glossario}
+
+\begin{description}
+    \item[Funding Rate] Pagamento periodico tra trader long e short nei perpetual futures
+    \item[Delta-neutral] Posizione complessivamente immune ai movimenti direzionali del prezzo
+    \item[Perpetual Futures] Contratto futures senza data di scadenza
+    \item[WebSocket] Protocollo di comunicazione bidirezionale in tempo reale
+    \item[Bid] Miglior prezzo di acquisto disponibile
+    \item[Ask] Miglior prezzo di vendita disponibile
+    \item[Spread] Differenza tra due prezzi (o tra bid e ask)
+    \item[CCXT] Libreria Python per connettersi a exchange crypto
+    \item[Backoff esponenziale] Strategia di retry con attesa crescente
+\end{description}
+
+\end{document}
