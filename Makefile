@@ -1,10 +1,11 @@
-.PHONY: help install setup test lint clean
+.PHONY: help install install-dev setup test lint clean
 
 help:
 	@echo "Talete-bot Makefile"
 	@echo ""
 	@echo "Available commands:"
 	@echo "  install     Install dependencies"
+	@echo "  install-dev Install in development mode"
 	@echo "  setup       Set up development environment"
 	@echo "  test        Run tests"
 	@echo "  lint        Run code style checks"
@@ -13,7 +14,10 @@ help:
 install:
 	pip install -r requirements.txt
 
-setup: install
+install-dev: install
+	pip install -e .
+
+setup: install-dev
 	cp .env.example .env
 	@echo "Please edit .env file with your configuration"
 
