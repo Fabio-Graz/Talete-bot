@@ -1,0 +1,66 @@
+# AI ASSISTANT: Project Analysis Request
+
+Please help me understand this project structure and identify
+the most important files to add to the context for pair programming.
+
+## PROJECT STRUCTURE
+
+
+
+## FILE TYPE SUMMARY
+
+| Extension | Type | Count |
+|-----------|------|-------|
+| .py | Python | 4294 |
+| .js | JavaScript | 145 |
+| .html | HTML | 33 |
+| .css | CSS | 32 |
+| .scss | SASS | 1 |
+| .cpp | C++ | 1 |
+| .c | C | 67 |
+| .go | Go | 1 |
+| .rs | Rust | 1 |
+| .json | JSON | 2 |
+| .yaml | YAML | 1 |
+| .yml | YAML | 1 |
+| .toml | TOML | 15 |
+| .xml | XML | 2 |
+| .md | Markdown | 17 |
+| .txt | Text | 147 |
+| .sh | Shell | 2 |
+| .R | R language | 1 |
+| .tex | LaTeX | 5 |
+
+## KEY FILES FOUND
+
+### Configuration/Build Files:
+- ./.env.example
+- ./.git/config
+- ./Makefile
+- ./.pytest_cache/README.md
+- ./README.md
+- ./requirements.txt
+- ./setup.py
+- ./src/.env.example
+- ./src/Makefile
+- ./src/README.md
+- ./src/requirements.txt
+- ./src/setup.py
+- ./src/talete_bot/config.py
+
+## RECENT ACTIVITY
+
+### Recent Commits:
+24622c8 Initial commit: Talete-bot project structure
+
+### Current Changes:
+ D .aider.chat.history.md
+ D .aider.input.history
+ M .aider/key_decisions.md
+ D .aider/project_map_1771599887.txt
+?? .aider/project_map_1771607906.txt
+
+## PREVIOUS SESSION KEY DECISIONS
+
+No previous session decisions found or file is empty.
+This appears to be a new session or no key decisions were extracted.
