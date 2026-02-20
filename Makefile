@@ -18,7 +18,7 @@ setup: install
 	@echo "Please edit .env file with your configuration"
 
 test:
-	pytest tests/ -v
+	PYTHONPATH=src pytest tests/ -v
 
 lint:
 	black --check src/ tests/ scripts/

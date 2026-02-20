@@ -3,11 +3,12 @@ Command-line interface for Talete-bot
 """
 
 import asyncio
+import time
 import logging
 from typing import Optional
 
 import typer
-from src.config import settings
+from src.talete_bot.config import settings
 
 app = typer.Typer(help="Talete-bot CLI")
 
@@ -15,14 +16,14 @@ app = typer.Typer(help="Talete-bot CLI")
 @app.command()
 def version():
     """Show version information."""
-    from src import __version__
+    from src.talete_bot import __version__
     typer.echo(f"Talete-bot v{__version__}")
 
 
 @app.command()
 def setup_db():
     """Set up the database tables."""
-    from scripts.setup_database import create_database
+    from src.scripts.setup_database import create_database
     asyncio.run(create_database())
     typer.echo("Database setup completed!")
 
@@ -49,7 +50,7 @@ def run(
     try:
         # Placeholder for main loop
         while True:
-            asyncio.sleep(1)
+            time.sleep(1)
     except KeyboardInterrupt:
         typer.echo("\nShutting down...")
 

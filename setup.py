@@ -31,7 +31,7 @@ setup(
     install_requires=requirements,
     entry_points={
         "console_scripts": [
-            "talete-bot=src.cli:main",
+            "talete-bot=src.talete_bot.cli:main",
         ],
     },
 )
