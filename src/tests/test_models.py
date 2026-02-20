@@ -4,7 +4,7 @@ Tests for data models
 
 import pytest
 from datetime import datetime
-from src.common.data_models import TickerData, FundingData, Opportunity
+from src.talete_bot.models.data import TickerData, FundingData, Opportunity
 
 
 def test_ticker_data_creation():
