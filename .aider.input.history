@@ -183,3 +183,480 @@
 
 # 2026-02-20 22:43:14.121969
 +/run git add -A
+
+# 2026-02-20 22:43:15.393832
++/run git status
+
+# 2026-02-20 22:43:15.394078
++/run git status
+
+# 2026-02-20 22:43:28.033864
++/run git commit -m "chore: remove duplicate files and clean up project structure"
+
+# 2026-02-20 22:43:28.033958
++/run git commit -m "chore: remove duplicate files and clean up project structure"
+
+# 2026-02-20 22:43:43.336481
++/run ls -la src/
+
+# 2026-02-20 22:43:43.336805
++/run ls -la src/
+
+# 2026-02-20 22:43:44.588726
++/run make test
+
+# 2026-02-20 22:43:44.588929
++/run make test
+
+# 2026-02-20 22:44:32.165648
++what do you get from the test? what is the sotuation?
+
+# 2026-02-20 22:45:30.576391
++/run cat > /tmp/fix_tests.py << 'EOF'
+
+# 2026-02-20 22:45:30.576623
++/run cat > /tmp/fix_tests.py << 'EOF'
+
+# 2026-02-20 22:45:31.824736
++/run """
+
+# 2026-02-20 22:45:31.824989
++/run """
+
+# 2026-02-20 22:45:33.100127
++/run Tests for data models
+
+# 2026-02-20 22:45:33.100441
++/run Tests for data models
+
+# 2026-02-20 22:45:34.425822
++/run """
+
+# 2026-02-20 22:45:34.426123
++/run """
+
+# 2026-02-20 22:45:35.695741
++/run import pytest
+
+# 2026-02-20 22:45:35.696017
++/run import pytest
+
+# 2026-02-20 22:45:53.368973
++/run from datetime import datetime, timezone
+
+# 2026-02-20 22:45:53.369021
++/run from datetime import datetime, timezone
+
+# 2026-02-20 22:45:54.791800
++/run from src.talete_bot.models.data import TickerData, FundingData, Opportunity
+
+# 2026-02-20 22:45:54.792048
++/run from src.talete_bot.models.data import TickerData, FundingData, Opportunity
+
+# 2026-02-20 22:45:56.101126
++/run def test_ticker_data_creation():
+
+# 2026-02-20 22:45:56.101380
++/run def test_ticker_data_creation():
+
+# 2026-02-20 22:45:57.441157
++/run """Test TickerData creation and properties."""
+
+# 2026-02-20 22:45:57.441501
++/run """Test TickerData creation and properties."""
+
+# 2026-02-20 22:45:58.795761
++/run ticker = TickerData(
+
+# 2026-02-20 22:45:58.796095
++/run ticker = TickerData(
+
+# 2026-02-20 22:46:00.065107
++/run exchange="binance",
+
+# 2026-02-20 22:46:00.065172
++/run exchange="binance",
+
+# 2026-02-20 22:46:01.326327
++/run symbol="BTC/USDT",
+
+# 2026-02-20 22:46:01.326384
++/run symbol="BTC/USDT",
+
+# 2026-02-20 22:46:02.655213
++/run bid=50000.0,
+
+# 2026-02-20 22:46:02.655340
++/run bid=50000.0,
+
+# 2026-02-20 22:46:04.013285
++/run ask=50010.0,
+
+# 2026-02-20 22:46:04.013568
++/run ask=50010.0,
+
+# 2026-02-20 22:46:05.382390
++/run bid_qty=1.5,
+
+# 2026-02-20 22:46:05.382472
++/run bid_qty=1.5,
+
+# 2026-02-20 22:46:06.589592
++/run ask_qty=2.0,
+
+# 2026-02-20 22:46:06.589656
++/run ask_qty=2.0,
+
+# 2026-02-20 22:46:07.797305
++/run mid_price=50005.0,
+
+# 2026-02-20 22:46:07.797548
++/run mid_price=50005.0,
+
+# 2026-02-20 22:46:09.085168
++/run spread_pct=0.02,
+
+# 2026-02-20 22:46:09.085346
++/run spread_pct=0.02,
+
+# 2026-02-20 22:46:10.355456
++/run timestamp=datetime.now(timezone.utc),
+
+# 2026-02-20 22:46:10.355529
++/run timestamp=datetime.now(timezone.utc),
+
+# 2026-02-20 22:46:11.613831
++/run exchange_timestamp=1234567890,
+
+# 2026-02-20 22:46:11.613928
++/run exchange_timestamp=1234567890,
+
+# 2026-02-20 22:46:12.886798
++/run sequence_id=1,
+
+# 2026-02-20 22:46:12.887085
++/run sequence_id=1,
+
+# 2026-02-20 22:46:14.157022
++/run connection_quality=0.95
+
+# 2026-02-20 22:46:14.157343
++/run connection_quality=0.95
+
+# 2026-02-20 22:46:15.452493
++/run )
+
+# 2026-02-20 22:46:15.452767
++/run )
+
+# 2026-02-20 22:46:16.751900
++/run assert ticker.exchange == "binance"
+
+# 2026-02-20 22:46:16.752096
++/run assert ticker.exchange == "binance"
+
+# 2026-02-20 22:46:18.081077
++/run assert ticker.symbol == "BTC/USDT"
+
+# 2026-02-20 22:46:18.081145
++/run assert ticker.symbol == "BTC/USDT"
+
+# 2026-02-20 22:46:19.368652
++/run assert ticker.bid == 50000.0
+
+# 2026-02-20 22:46:19.368893
++/run assert ticker.bid == 50000.0
+
+# 2026-02-20 22:46:20.834684
++/run assert ticker.ask == 50010.0
+
+# 2026-02-20 22:46:20.834754
++/run assert ticker.ask == 50010.0
+
+# 2026-02-20 22:46:22.422990
++/run assert ticker.mid_price == 50005.0
+
+# 2026-02-20 22:46:22.423366
++/run assert ticker.mid_price == 50005.0
+
+# 2026-02-20 22:46:23.759230
++/run assert ticker.spread_pct == 0.02
+
+# 2026-02-20 22:46:23.759300
++/run assert ticker.spread_pct == 0.02
+
+# 2026-02-20 22:46:25.025049
++/run def test_funding_data_creation():
+
+# 2026-02-20 22:46:25.025326
++/run def test_funding_data_creation():
+
+# 2026-02-20 22:46:26.350595
++/run """Test FundingData creation."""
+
+# 2026-02-20 22:46:26.350859
++/run """Test FundingData creation."""
+
+# 2026-02-20 22:46:27.786048
++/run now = datetime.now(timezone.utc)
+
+# 2026-02-20 22:46:27.786306
++/run now = datetime.now(timezone.utc)
+
+# 2026-02-20 22:46:29.069842
++/run funding = FundingData(
+
+# 2026-02-20 22:46:29.070119
++/run funding = FundingData(
+
+# 2026-02-20 22:46:30.408614
++/run exchange="bybit",
+
+# 2026-02-20 22:46:30.408916
++/run exchange="bybit",
+
+# 2026-02-20 22:46:31.811607
++/run symbol="BTC/USDT",
+
+# 2026-02-20 22:46:31.811805
++/run symbol="BTC/USDT",
+
+# 2026-02-20 22:46:33.120949
++/run funding_rate=0.0001,
+
+# 2026-02-20 22:46:33.121199
++/run funding_rate=0.0001,
+
+# 2026-02-20 22:46:34.431412
++/run predicted_rate=0.00015,
+
+# 2026-02-20 22:46:34.431683
++/run predicted_rate=0.00015,
+
+# 2026-02-20 22:46:35.739782
++/run next_funding_time=now,
+
+# 2026-02-20 22:46:35.740043
++/run next_funding_time=now,
+
+# 2026-02-20 22:46:36.968618
++/run interval_hours=8,
+
+# 2026-02-20 22:46:36.968881
++/run interval_hours=8,
+
+# 2026-02-20 22:46:38.186537
++/run timestamp=now,
+
+# 2026-02-20 22:46:38.186796
++/run timestamp=now,
+
+# 2026-02-20 22:46:39.396945
++/run premium_index=0.001
+
+# 2026-02-20 22:46:39.397028
++/run premium_index=0.001
+
+# 2026-02-20 22:46:40.606200
++/run )
+
+# 2026-02-20 22:46:40.606400
++/run )
+
+# 2026-02-20 22:46:41.801566
++/run assert funding.exchange == "bybit"
+
+# 2026-02-20 22:46:41.801750
++/run assert funding.exchange == "bybit"
+
+# 2026-02-20 22:46:43.114020
++/run assert funding.funding_rate == 0.0001
+
+# 2026-02-20 22:46:43.114310
++/run assert funding.funding_rate == 0.0001
+
+# 2026-02-20 22:46:44.380768
++/run assert funding.interval_hours == 8
+
+# 2026-02-20 22:46:44.381015
++/run assert funding.interval_hours == 8
+
+# 2026-02-20 22:46:45.639913
++/run def test_opportunity_creation():
+
+# 2026-02-20 22:46:45.640006
++/run def test_opportunity_creation():
+
+# 2026-02-20 22:46:46.853329
++/run """Test Opportunity creation."""
+
+# 2026-02-20 22:46:46.853437
++/run """Test Opportunity creation."""
+
+# 2026-02-20 22:46:48.161106
++/run now = datetime.now(timezone.utc)
+
+# 2026-02-20 22:46:48.161365
++/run now = datetime.now(timezone.utc)
+
+# 2026-02-20 22:46:49.525544
++/run opportunity = Opportunity(
+
+# 2026-02-20 22:46:49.525801
++/run opportunity = Opportunity(
+
+# 2026-02-20 22:46:50.797463
++/run timestamp=now,
+
+# 2026-02-20 22:46:50.797709
++/run timestamp=now,
+
+# 2026-02-20 22:46:52.192888
++/run symbol="BTC/USDT",
+
+# 2026-02-20 22:46:52.193163
++/run symbol="BTC/USDT",
+
+# 2026-02-20 22:46:53.915929
++/run buy_exchange="binance",
+
+# 2026-02-20 22:46:53.915998
++/run buy_exchange="binance",
+
+# 2026-02-20 22:46:55.639200
++/run sell_exchange="bybit",
+
+# 2026-02-20 22:46:55.639273
++/run sell_exchange="bybit",
+
+# 2026-02-20 22:46:57.154516
++/run buy_price=50000.0,
+
+# 2026-02-20 22:46:57.154583
++/run buy_price=50000.0,
+
+# 2026-02-20 22:46:59.313285
++/run sell_price=50050.0,
+
+# 2026-02-20 22:46:59.313375
++/run sell_price=50050.0,
+
+# 2026-02-20 22:47:01.695539
++/run spread_abs=50.0,
+
+# 2026-02-20 22:47:01.695629
++/run spread_abs=50.0,
+
+# 2026-02-20 22:47:03.633770
++/run spread_pct=0.1,
+
+# 2026-02-20 22:47:03.633836
++/run spread_pct=0.1,
+
+# 2026-02-20 22:47:05.730301
++/run buy_liquidity=1000.0,
+
+# 2026-02-20 22:47:05.730383
++/run buy_liquidity=1000.0,
+
+# 2026-02-20 22:47:07.759577
++/run sell_liquidity=800.0,
+
+# 2026-02-20 22:47:07.759660
++/run sell_liquidity=800.0,
+
+# 2026-02-20 22:47:09.961224
++/run max_position_size=800.0,
+
+# 2026-02-20 22:47:09.961320
++/run max_position_size=800.0,
+
+# 2026-02-20 22:47:11.556159
++/run estimated_profit_before_fees=40000.0,
+
+# 2026-02-20 22:47:11.556245
++/run estimated_profit_before_fees=40000.0,
+
+# 2026-02-20 22:47:13.181653
++/run estimated_profit_after_fees=38000.0,
+
+# 2026-02-20 22:47:13.181852
++/run estimated_profit_after_fees=38000.0,
+
+# 2026-02-20 22:47:14.448498
++/run confidence_score=0.85,
+
+# 2026-02-20 22:47:14.448587
++/run confidence_score=0.85,
+
+# 2026-02-20 22:47:15.689786
++/run funding_rate_diff=0.0005,
+
+# 2026-02-20 22:47:15.689957
++/run funding_rate_diff=0.0005,
+
+# 2026-02-20 22:47:16.961419
++/run time_to_next_funding=3600
+
+# 2026-02-20 22:47:16.961593
++/run time_to_next_funding=3600
+
+# 2026-02-20 22:47:18.198634
++/run )
+
+# 2026-02-20 22:47:18.198864
++/run )
+
+# 2026-02-20 22:47:19.411117
++/run assert opportunity.buy_exchange == "binance"
+
+# 2026-02-20 22:47:19.411350
++/run assert opportunity.buy_exchange == "binance"
+
+# 2026-02-20 22:47:20.781629
++/run assert opportunity.sell_exchange == "bybit"
+
+# 2026-02-20 22:47:20.781681
++/run assert opportunity.sell_exchange == "bybit"
+
+# 2026-02-20 22:47:22.094836
++/run assert opportunity.spread_abs == 50.0
+
+# 2026-02-20 22:47:22.095104
++/run assert opportunity.spread_abs == 50.0
+
+# 2026-02-20 22:47:23.423009
++/run assert opportunity.confidence_score == 0.85
+
+# 2026-02-20 22:47:23.423079
++/run assert opportunity.confidence_score == 0.85
+
+# 2026-02-20 22:47:24.710502
++/run EOF
+
+# 2026-02-20 22:47:24.710575
++/run EOF
+
+# 2026-02-20 22:47:26.053374
++/run cp /tmp/fix_tests.py tests/test_models.py
+
+# 2026-02-20 22:47:26.053454
++/run cp /tmp/fix_tests.py tests/test_models.py
+
+# 2026-02-20 22:47:27.364289
++/run make test
+
+# 2026-02-20 22:47:27.364474
++/run make test
+
+# 2026-02-20 23:56:27.122440
++what do you get from the last iteration? what is the sotuation?
+
+# 2026-02-20 23:57:30.524575
++/run make test
+
+# 2026-02-20 23:57:30.524669
++/run make test
+
+# 2026-02-20 23:58:13.741158
++and now what do you get? it seems good, right?
