@@ -4,7 +4,7 @@ Script to set up the PostgreSQL database.
 
 import asyncio
 import asyncpg
-from src.config import settings
+from src.talete_bot.config import settings
 
 
 async def create_database():
