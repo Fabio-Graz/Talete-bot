@@ -50,4 +50,11 @@ Thumbs.db
 # Project specific
 config/local.yaml
 *.log
-EOF
+
+
+# LaTeX aux files
+*.aux
+*.out
+*.toc
+*.synctex.gz
+*.log
