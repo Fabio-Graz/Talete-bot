@@ -1,0 +1,999 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{tcolorbox}
+\usepackage{geometry}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+
+% Page geometry
+\geometry{
+    a4paper,
+    left=25mm,
+    right=25mm,
+    top=25mm,
+    bottom=25mm
+}
+
+% Code listing style
+\lstdefinestyle{pythonstyle}{
+    language=Python,
+    backgroundcolor=\color{lightgray!10},
+    basicstyle=\ttfamily\small,
+    keywordstyle=\color{blue},
+    commentstyle=\color{green!50!black},
+    stringstyle=\color{red},
+    numbers=left,
+    numberstyle=\tiny,
+    stepnumber=1,
+    numbersep=5pt,
+    showspaces=false,
+    showstringspaces=false,
+    breaklines=true,
+    frame=tb,
+    captionpos=b,
+    tabsize=4
+}
+
+\lstset{style=pythonstyle}
+
+% Custom boxes for important concepts
+\newtcolorbox{infobox}[2][]{
+    colback=blue!5,
+    colframe=blue!75!black,
+    fonttitle=\bfseries,
+    title=#2,
+    #1
+}
+
+\newtcolorbox{warningbox}[2][]{
+    colback=red!5,
+    colframe=red!75!black,
+    fonttitle=\bfseries,
+    title=#2,
+    #1
+}
+
+\newtcolorbox{tipbox}[2][]{
+    colback=green!5,
+    colframe=green!50!black,
+    fonttitle=\bfseries,
+    title=#2,
+    #1
+}
+
+% Section formatting
+\titleformat{\section}{\Large\bfseries}{\thesection}{1em}{}
+\titleformat{\subsection}{\large\bfseries}{\thesubsection}{1em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries}{\thesubsubsection}{1em}{}
+
+% Hyperref setup
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    urlcolor=blue,
+    citecolor=blue
+}
+
+% Header and footer
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{Algorithmic Trading Knowledge Base}
+\fancyhead[R]{\rightmark}
+\fancyfoot[C]{\thepage}
+
+\begin{document}
+
+\begin{titlepage}
+    \centering
+    \vspace*{3cm}
+    {\Huge\bfseries Algorithmic Trading\\[0.5cm] Knowledge Base\par}
+    \vspace{1.5cm}
+    {\Large A Comprehensive Guide to Binance WebSocket Trading\par}
+    \vspace{2cm}
+    {\large Version 1.0\par}
+    \vspace{1cm}
+    {\large \today\par}
+    \vfill
+    {\it "Real-time trading with WebSockets"}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+\section{Introduction to WebSockets in Trading}
+
+\subsection{What are WebSockets?}
+WebSockets provide a persistent, bidirectional communication channel between a client (your trading application) and a server (Binance). Unlike traditional REST APIs that require repeated requests, WebSockets maintain an open connection for continuous data flow.
+
+\begin{infobox}{Analogy: REST vs WebSocket}
+    \textbf{REST API:} Like sending a letter and waiting for a response each time\\
+    \textbf{WebSocket:} Like a phone call where updates come automatically
+\end{infobox}
+
+\subsection{Why Use WebSockets for Trading?}
+\begin{itemize}
+    \item \textbf{Speed:} Data arrives in milliseconds
+    \item \textbf{Efficiency:} Minimal overhead compared to polling
+    \item \textbf{Real-time updates:} Instant market data delivery
+    \item \textbf{Lower latency:} Critical for algorithmic trading
+\end{itemize}
+
+\newpage
+\section{WebSocket Core Concepts and Terminology}
+
+\subsection{Fundamental Concepts}
+
+\begin{description}[font=\bfseries]
+    \item[Handshake] The initial HTTP request that upgrades to WebSocket protocol
+    \item[Frame] A single chunk of data transmitted over WebSocket
+    \item[Message] One or more frames combined to form complete data
+    \item[Payload] The actual content of a message (usually JSON)
+\end{description}
+
+\subsection{WebSocket Frame Types}
+\begin{itemize}
+    \item \textbf{Text frames:} Human-readable data (JSON)
+    \item \textbf{Binary frames:} Compressed or raw binary data
+    \item \textbf{Ping/Pong frames:} Keep-alive mechanism
+    \item \textbf{Close frames:} Graceful connection termination
+\end{itemize}
+
+\subsection{Binance-Specific Terminology}
+
+\begin{description}[font=\bfseries]
+    \item[Stream] A named channel of data (e.g., \texttt{btcusdt@trade})
+    \item[Subscription] Request to receive specific streams
+    \item[Event Type (e)] Identifies the kind of update (trade, kline, etc.)
+    \item[Symbol (s)] Trading pair identifier (BTCUSDT, ETHUSDT)
+    \item[Combined Streams] Multiple streams through one connection
+\end{description}
+
+\begin{tipbox}{Common Binance Streams}
+    \begin{itemize}
+        \item \texttt{<symbol>@trade} - Live trades
+        \item \texttt{<symbol>@kline\_1m} - 1-minute candlesticks
+        \item \texttt{<symbol>@depth20} - Top 20 order book levels
+        \item \texttt{<symbol>@ticker} - 24-hour statistics
+        \item \texttt{!ticker@arr} - All market tickers
+    \end{itemize}
+\end{tipbox}
+
+\subsection{Network and Performance Terms}
+
+\begin{itemize}
+    \item \textbf{Latency:} Time for data to travel from server to client
+    \item \textbf{Throughput:} Volume of data processed per second
+    \item \textbf{Heartbeat:} Regular ping/pong to verify connection health
+    \item \textbf{Reconnection Logic:} Automated reconnection on failure
+    \item \textbf{Rate Limiting:} Restrictions on connection frequency
+\end{itemize}
+
+\subsection{Connection Management}
+
+\begin{warningbox}{Important Close Codes}
+    \begin{itemize}
+        \item \texttt{1000} - Normal closure (expected)
+        \item \texttt{1006} - Abnormal closure (connection died)
+    \end{itemize}
+\end{warningbox}
+
+\newpage
+\section{Public WebSockets (No Authentication)}
+
+\subsection{Overview}
+Public WebSockets provide market data accessible to everyone without authentication.
+
+\subsection{Basic Connection Example}
+
+\begin{lstlisting}[caption={Simple WebSocket Trade Listener}, label={lst:basic}]
+import asyncio
+import websockets
+import json
+
+async def listen_to_trades():
+    uri = "wss://stream.binance.com:9443/ws/btcusdt@trade"
+    
+    async with websockets.connect(uri) as websocket:
+        print("Connected to Binance WebSocket!")
+        
+        while True:
+            try:
+                message = await websocket.recv()
+                data = json.loads(message)
+                
+                price = float(data['p'])
+                quantity = float(data['q'])
+                
+                print(f"Price: ${price:,.2f} | Quantity: {quantity:.4f} BTC")
+                
+            except Exception as e:
+                print(f"Error: {e}")
+                break
+
+if __name__ == "__main__":
+    asyncio.run(listen_to_trades())
+\end{lstlisting}
+
+\subsection{Multiple Streams Subscription}
+
+\begin{lstlisting}[caption={Subscribing to Multiple Streams}]
+async def listen_to_multiple_streams():
+    uri = "wss://stream.binance.com:9443/ws"
+    
+    subscribe_msg = {
+        "method": "SUBSCRIBE",
+        "params": [
+            "btcusdt@trade",
+            "btcusdt@ticker",
+            "ethusdt@trade"
+        ],
+        "id": 1
+    }
+    
+    async with websockets.connect(uri) as websocket:
+        await websocket.send(json.dumps(subscribe_msg))
+        print("Subscribed to multiple streams!")
+        
+        while True:
+            message = await websocket.recv()
+            data = json.loads(message)
+            print(f"Received: {data}")
+\end{lstlisting}
+
+\subsection{Understanding the Data Payload}
+
+\begin{lstlisting}[caption={Trade Data Structure}]
+{
+  "e": "trade",        // Event type
+  "E": 1672515782136,  // Event time
+  "s": "BTCUSDT",      // Symbol
+  "t": 123456789,      // Trade ID
+  "p": "42435.67",     // Price
+  "q": "0.001",        // Quantity
+  "b": 987654321,      // Buyer order ID
+  "a": 987654322,      // Seller order ID
+  "T": 1672515782135,  // Trade time
+  "m": true,           // Is buyer market maker?
+  "M": true            // Ignore
+}
+\end{lstlisting}
+
+\newpage
+\section{Private WebSockets (With Authentication)}
+
+\subsection{Public vs Private Streams}
+
+\begin{center}
+\begin{tabular}{|l|l|}
+\hline
+\textbf{Public Streams} & \textbf{Private Streams} \\
+\hline
+Trade prices & Your open orders \\
+Order books & Account balances \\
+Ticker data & Order executions \\
+Market stats & Trade history \\
+\hline
+\textit{No auth needed} & \textit{Requires API key} \\
+\hline
+\end{tabular}
+\end{center}
+
+\subsection{Authentication Process}
+
+\begin{enumerate}
+    \item Obtain API credentials from Binance
+    \item Request a temporary "listen key" via REST API
+    \item Connect to private WebSocket using listen key
+    \item Maintain listen key with periodic pings
+\end{enumerate}
+
+\subsection{Getting a Listen Key}
+
+\begin{lstlisting}[caption={Request Listen Key via REST API}]
+import requests
+import time
+import hmac
+import hashlib
+
+api_key = "your_api_key_here"
+secret_key = "your_secret_key_here"
+
+def get_listen_key():
+    headers = {'X-MBX-APIKEY': api_key}
+    
+    response = requests.post(
+        'https://api.binance.com/api/v3/userDataStream',
+        headers=headers
+    )
+    
+    if response.status_code == 200:
+        listen_key = response.json()['listenKey']
+        print(f"Got listen key: {listen_key}")
+        return listen_key
+    else:
+        print(f"Error: {response.text}")
+        return None
+
+listen_key = get_listen_key()
+\end{lstlisting}
+
+\subsection{Private WebSocket Connection}
+
+\begin{lstlisting}[caption={Connect to Private Streams}]
+import asyncio
+import websockets
+import json
+
+async def listen_to_private_data(listen_key):
+    uri = f"wss://stream.binance.com:9443/ws/{listen_key}"
+    
+    async with websockets.connect(uri) as websocket:
+        print("Connected to private WebSocket!")
+        
+        while True:
+            try:
+                message = await websocket.recv()
+                data = json.loads(message)
+                
+                event_type = data.get('e')
+                
+                if event_type == 'executionReport':
+                    print(f"ORDER UPDATE: {data['s']} - {data['X']}")
+                elif event_type == 'outboundAccountPosition':
+                    print(f"BALANCE UPDATE: {data['B']}")
+                    
+            except Exception as e:
+                print(f"Error: {e}")
+                break
+
+asyncio.run(listen_to_private_data(listen_key))
+\end{lstlisting}
+
+\subsection{Listen Key Maintenance}
+
+\begin{lstlisting}[caption={Keep-Alive Mechanism}]
+import threading
+import time
+
+def keep_listen_key_alive(listen_key):
+    """Send a ping every 30 minutes"""
+    headers = {'X-MBX-APIKEY': api_key}
+    
+    while True:
+        time.sleep(30 * 60)  # 30 minutes
+        response = requests.put(
+            f'https://api.binance.com/api/v3/userDataStream?listenKey={listen_key}',
+            headers=headers
+        )
+        
+        if response.status_code == 200:
+            print("Listen key refreshed")
+        else:
+            print("Failed to refresh, getting new key...")
+            listen_key = get_listen_key()
+
+# Start background thread
+threading.Thread(target=keep_listen_key_alive, 
+                args=(listen_key,), 
+                daemon=True).start()
+\end{lstlisting}
+
+\newpage
+\section{Complete Implementation}
+
+\subsection{Private WebSocket Manager Class}
+
+\begin{lstlisting}[caption={Comprehensive Private WebSocket Handler}]
+import requests
+import websockets
+import asyncio
+import json
+import time
+from threading import Thread
+
+class BinancePrivateWebSocket:
+    def __init__(self, api_key, secret_key):
+        self.api_key = api_key
+        self.secret_key = secret_key
+        self.listen_key = None
+        self.websocket = None
+        self.callbacks = {
+            'executionReport': self.on_order_update,
+            'outboundAccountPosition': self.on_balance_update
+        }
+    
+    def get_listen_key(self):
+        headers = {'X-MBX-APIKEY': self.api_key}
+        response = requests.post(
+            'https://api.binance.com/api/v3/userDataStream',
+            headers=headers
+        )
+        
+        if response.status_code == 200:
+            self.listen_key = response.json()['listenKey']
+            print(f"✅ Got listen key: {self.listen_key}")
+            return True
+        return False
+    
+    def refresh_listen_key(self):
+        headers = {'X-MBX-APIKEY': self.api_key}
+        response = requests.put(
+            f'https://api.binance.com/api/v3/userDataStream?listenKey={self.listen_key}',
+            headers=headers
+        )
+        
+        if response.status_code == 200:
+            print("✅ Listen key refreshed")
+            return True
+        else:
+            print("❌ Listen key expired, getting new one...")
+            return self.get_listen_key()
+    
+    async def connect(self):
+        if not self.listen_key and not self.get_listen_key():
+            return
+        
+        uri = f"wss://stream.binance.com:9443/ws/{self.listen_key}"
+        
+        try:
+            self.websocket = await websockets.connect(uri)
+            print("✅ Connected to private WebSocket!")
+            await self.listen()
+        except Exception as e:
+            print(f"❌ Connection error: {e}")
+    
+    async def listen(self):
+        while True:
+            try:
+                message = await self.websocket.recv()
+                data = json.loads(message)
+                
+                event_type = data.get('e')
+                if event_type in self.callbacks:
+                    await self.callbacks[event_type](data)
+                    
+            except websockets.exceptions.ConnectionClosed:
+                print("❌ Connection closed, reconnecting...")
+                await self.reconnect()
+                break
+    
+    async def on_order_update(self, data):
+        print(f"\n📊 ORDER UPDATE:")
+        print(f"  Symbol: {data['s']}")
+        print(f"  Side: {data['S']}")
+        print(f"  Status: {data['X']}")
+        print(f"  Price: {data['p']}")
+    
+    async def on_balance_update(self, data):
+        print(f"\n💰 BALANCE UPDATE:")
+        for balance in data['B']:
+            print(f"  {balance['a']}: Free={balance['f']}, Locked={balance['l']}")
+    
+    async def reconnect(self):
+        print("🔄 Reconnecting in 5 seconds...")
+        await asyncio.sleep(5)
+        
+        if not self.refresh_listen_key():
+            print("❌ Could not refresh listen key")
+            return
+        
+        await self.connect()
+    
+    def start_keep_alive(self):
+        def keep_alive():
+            while True:
+                time.sleep(30 * 60)
+                self.refresh_listen_key()
+        
+        Thread(target=keep_alive, daemon=True).start()
+
+# Usage
+async def main():
+    API_KEY = "your_api_key_here"
+    SECRET_KEY = "your_secret_key_here"
+    
+    client = BinancePrivateWebSocket(API_KEY, SECRET_KEY)
+    client.start_keep_alive()
+    await client.connect()
+
+if __name__ == "__main__":
+    asyncio.run(main())
+\end{lstlisting}
+
+\newpage
+\section{Private Stream Event Types}
+
+\subsection{Event Reference Table}
+
+\begin{center}
+\begin{tabular}{|l|l|l|}
+\hline
+\textbf{Event Type} & \textbf{Description} & \textbf{Use Case} \\
+\hline
+\texttt{executionReport} & Order updates & Track order status \\
+\texttt{outboundAccountPosition} & Balance changes & Monitor funds \\
+\texttt{listStatus} & OCO order updates & Track OCO orders \\
+\texttt{balanceUpdate} & Deposit/withdrawal & External transfers \\
+\hline
+\end{tabular}
+\end{center}
+
+\subsection{Execution Report Details}
+
+\begin{lstlisting}[caption={Order Update Structure}]
+{
+  "e": "executionReport",     // Event type
+  "E": 1564034571105,         // Event time
+  "s": "BTCUSDT",              // Symbol
+  "c": "myOrder1",             // Client order ID
+  "S": "BUY",                  // Side
+  "o": "LIMIT",                // Order type
+  "f": "GTC",                  // Time in force
+  "q": "1.00000000",           // Order quantity
+  "p": "0.10264410",           // Order price
+  "X": "FILLED",               // Current order status
+  "i": 4293153,                // Order ID
+  "l": "0.50000000",           // Last executed quantity
+  "z": "0.50000000",           // Cumulative filled quantity
+  "L": "0.10264410",           // Last executed price
+  "n": "0.00014791",           // Commission amount
+  "N": "BNB",                  // Commission asset
+  "T": 1564034571105,          // Transaction time
+  "t": 12345,                  // Trade ID
+  "b": 123456,                 // Buyer order ID
+  "a": 123457                  // Seller order ID
+}
+\end{lstlisting}
+
+\newpage
+\section{Security Best Practices}
+
+\subsection{API Key Management}
+
+\begin{warningbox}{Never Hardcode Credentials!}
+\begin{lstlisting}[caption={Secure Credential Handling}]
+# DON'T DO THIS:
+API_KEY = "abc123..."
+SECRET_KEY = "xyz789..."
+
+# DO THIS INSTEAD:
+import os
+API_KEY = os.getenv('BINANCE_API_KEY')
+SECRET_KEY = os.getenv('BINANCE_SECRET_KEY')
+
+# Or use a config file with restricted permissions
+import json
+with open('/secure/path/config.json', 'r') as f:
+    config = json.load(f)
+    API_KEY = config['api_key']
+\end{lstlisting}
+\end{warningbox}
+
+\subsection{Binance API Security Settings}
+
+\begin{itemize}
+    \item \textbf{IP Restrictions:} Limit API key to specific IP addresses
+    \item \textbf{Permission Limits:} Enable only necessary permissions
+    \item \textbf{Restrict Access:} Disable withdrawals for trading keys
+    \item \textbf{Rotation:} Regularly rotate API keys
+\end{itemize}
+
+\subsection{Environment Variables Setup}
+
+\begin{lstlisting}[caption={.env file example}]
+# .env file (never commit to git!)
+BINANCE_API_KEY=your_api_key_here
+BINANCE_SECRET_KEY=your_secret_key_here
+
+# Load in Python
+from dotenv import load_dotenv
+load_dotenv()
+api_key = os.getenv('BINANCE_API_KEY')
+\end{lstlisting}
+
+\newpage
+\section{Common Pitfalls and Solutions}
+
+\subsection{Troubleshooting Guide}
+
+\begin{center}
+\begin{tabular}{|p{4cm}|p{4cm}|p{4cm}|}
+\hline
+\textbf{Problem} & \textbf{Cause} & \textbf{Solution} \\
+\hline
+Connection drops (1006) & Network issues & Implement reconnection logic \\
+\hline
+No data received & Listen key expired & Add keep-alive mechanism \\
+\hline
+Rate limit errors & Too many connections & Limit connection attempts \\
+\hline
+Missing messages & Network congestion & Use sequence numbers \\
+\hline
+Authentication failed & Invalid API key & Verify credentials \\
+\hline
+\end{tabular}
+\end{center}
+
+\subsection{Reconnection Strategy}
+
+\begin{lstlisting}[caption={Robust Reconnection Logic}]
+async def connect_with_backoff():
+    max_retries = 5
+    base_delay = 1
+    
+    for attempt in range(max_retries):
+        try:
+            await connect_and_listen()
+            break
+        except Exception as e:
+            if attempt == max_retries - 1:
+                print(f"Failed after {max_retries} attempts")
+                raise
+            
+            delay = base_delay * (2 ** attempt)  # Exponential backoff
+            print(f"Attempt {attempt + 1} failed. Retrying in {delay}s...")
+            await asyncio.sleep(delay)
+\end{lstlisting}
+
+\newpage
+\section{Resources and References}
+
+\subsection{Official Documentation}
+\begin{itemize}
+    \item Binance WebSocket Documentation: \\
+          \url{https://binance-docs.github.io/apidocs/spot/en/#websocket-market-streams}
+    \item Python websockets library: \\
+          \url{https://websockets.readthedocs.io/}
+    \item CCXT Library (multiple exchanges): \\
+          \url{https://github.com/ccxt/ccxt}
+\end{itemize}
+
+\subsection{Useful Python Libraries}
+\begin{itemize}
+    \item \texttt{websockets} - Core WebSocket functionality
+    \item \texttt{asyncio} - Asynchronous programming
+    \item \texttt{requests} - REST API calls
+    \item \texttt{python-dotenv} - Environment variable management
+    \item \texttt{ccxt} - Unified exchange API
+\end{itemize}
+
+\subsection{Further Learning Topics}
+\begin{itemize}
+    \item Combining public and private streams
+    \item Placing orders via WebSocket
+    \item Implementing trading strategies
+    \item Backtesting with historical data
+    \item Order book reconstruction
+    \item Market making basics
+\end{itemize}
+
+\newpage
+\section*{Version History}
+\begin{tabular}{|l|l|l|}
+\hline
+\textbf{Version} & \textbf{Date} & \textbf{Changes} \\
+\hline
+1.0 & \today & Initial release - WebSocket basics, public/private streams \\
+\hline
+\end{tabular}
+
+\vspace{2cm}
+\begin{tipbox}{Adding More Information}
+This document is designed to be easily extended. Future sections could include:
+\begin{itemize}
+    \item Advanced trading strategies
+    \item Order placement via WebSocket
+    \item Multi-exchange support
+    \item Performance optimization
+    \item Risk management
+    \item Backtesting frameworks
+\end{itemize}
+\end{tipbox}
+
+\newpage
+\section{Understanding Async Programming for Trading Applications}
+
+\subsection{What is Async Programming?}
+Asynchronous programming is a paradigm that allows a program to handle multiple tasks concurrently without creating multiple threads. It's particularly valuable in trading applications where you need to manage numerous real-time data streams while remaining responsive.
+
+\begin{infobox}{Key Insight}
+Async programming is about \textbf{waiting smarter, not working harder}. When your code is waiting for I/O (network responses, disk reads, database queries), async lets Python do other useful work instead of sitting idle.
+\end{infobox}
+
+\subsection{Async vs Regular Functions}
+
+\begin{lstlisting}[caption={Comparing Regular and Async Functions}]
+# Regular function - executes immediately
+def regular_function():
+    return 42  # Returns the integer 42
+
+# Async function - returns a coroutine object
+async def async_function():
+    return 42  # Returns a coroutine object, not 42!
+    
+# You need await to get the actual value
+result = await async_function()  # Now result = 42
+\end{lstlisting}
+
+\begin{center}
+\begin{tabular}{|l|l|}
+\hline
+\textbf{Regular Function} & \textbf{Async Function} \\
+\hline
+Runs synchronously & Runs concurrently \\
+Blocks execution & Yields control during waits \\
+Returns value directly & Returns coroutine object \\
+Called normally: \texttt{func()} & Called with \texttt{await func()} \\
+\hline
+\end{tabular}
+\end{center}
+
+\subsection{Why Async is Essential for Trading}
+
+\subsubsection{The I/O Wait Problem}
+When your trading application makes I/O requests (like fetching market data or placing orders), it spends most of its time \textbf{waiting}:
+
+\begin{itemize}
+    \item Waiting for network responses (10-500ms per request)
+    \item Waiting for database queries (5-100ms per query)
+    \item Waiting for WebSocket messages (variable)
+    \item Waiting for API rate limits (cooldown periods)
+\end{itemize}
+
+During these waits, the CPU is essentially idle - it's not doing computation, it's just waiting for data to arrive.
+
+\subsubsection{Synchronous vs Asynchronous Visualization}
+
+\begin{verbatim}
+SYNCHRONOUS (Blocking):
+[Request 1] ████████░░░░░░ (waiting) 
+            [Request 2] ████████░░░░░░
+                        [Request 3] ████████░░░░░░
+Time: 30 seconds total
+
+ASYNCHRONOUS (Non-blocking):
+[Request 1] ████████░░░░░░
+[Request 2] ████████░░░░░░  ← All waiting simultaneously
+[Request 3] ████████░░░░░░
+Time: 10 seconds total
+\end{verbatim}
+
+\subsection{Practical Trading Examples}
+
+\subsubsection{Multiple WebSocket Connections}
+
+\begin{lstlisting}[caption={Handling Multiple Symbol Streams}]
+import asyncio
+import websockets
+import json
+
+async def monitor_symbol(symbol):
+    """Monitor a single symbol's trades"""
+    uri = f"wss://stream.binance.com:9443/ws/{symbol}@trade"
+    
+    async with websockets.connect(uri) as websocket:
+        while True:
+            message = await websocket.recv()  # Yields control while waiting
+            data = json.loads(message)
+            price = float(data['p'])
+            print(f"{symbol}: ${price:,.2f}")
+
+async def monitor_multiple_symbols(symbols):
+    """Monitor multiple symbols CONCURRENTLY"""
+    tasks = [monitor_symbol(symbol) for symbol in symbols]
+    await asyncio.gather(*tasks)  # Runs all tasks concurrently
+
+# Monitor 10 symbols simultaneously with one thread!
+asyncio.run(monitor_multiple_symbols([
+    'btcusdt', 'ethusdt', 'bnbusdt', 'xrpusdt', 'adausdt',
+    'solusdt', 'dogeusdt', 'dotusdt', 'maticusdt', 'linkusdt'
+]))
+\end{lstlisting}
+
+\subsubsection{Combining REST and WebSocket Data}
+
+\begin{lstlisting}[caption={Concurrent Data Fetching}]
+async def get_complete_market_data(symbol):
+    """Fetch both current price and recent trades concurrently"""
+    
+    async def fetch_current_price():
+        # Simulate REST API call
+        await asyncio.sleep(0.1)  # Network latency
+        return 50000.0
+    
+    async def fetch_recent_trades():
+        # Simulate database/historical query
+        await asyncio.sleep(0.2)  # Database latency
+        return [49900, 50100, 50050]
+    
+    # Run both I/O operations concurrently
+    price_task = asyncio.create_task(fetch_current_price())
+    trades_task = asyncio.create_task(fetch_recent_trades())
+    
+    # Wait for both to complete
+    price, trades = await asyncio.gather(price_task, trades_task)
+    
+    return {
+        'current_price': price,
+        'recent_trades': trades,
+        'total_time': '0.2 seconds (not 0.3!)'
+    }
+
+# Without async: 0.3 seconds total
+# With async: 0.2 seconds total (overlap the waiting)
+\end{lstlisting}
+
+\subsection{When NOT to Use Async}
+
+\begin{warningbox}{Async is NOT for CPU-Bound Tasks}
+Async doesn't help with tasks that actually use the processor:
+\end{warningbox}
+
+\begin{lstlisting}[caption={Poor Async Usage - CPU Bound}]
+# BAD for async - CPU intensive
+async def calculate_indicators(data):
+    results = []
+    for price in data:  # This keeps the CPU busy
+        indicator = complex_calculation(price)  # CPU work, not waiting
+        results.append(indicator)
+    return results
+
+# Running multiple CPU tasks concurrently would be SLOWER
+# due to context switching overhead
+
+# Better to use multiprocessing for CPU-bound tasks:
+from multiprocessing import Pool
+with Pool() as pool:
+    results = pool.map(complex_calculation, large_dataset)
+\end{lstlisting}
+
+\begin{tipbox}{When to Use What}
+\begin{itemize}
+    \item \textbf{Async + WebSockets:} Perfect for real-time market data
+    \item \textbf{Async + REST:} Great for multiple API calls
+    \item \textbf{Multiprocessing:} Use for strategy backtesting, indicator calculations
+    \item \textbf{Threading:} Consider for legacy blocking I/O libraries
+\end{itemize}
+\end{tipbox}
+
+\subsection{Async Best Practices for Trading}
+
+\subsubsection{Error Handling in Async Code}
+
+\begin{lstlisting}[caption={Robust Async Error Handling}]
+async def resilient_websocket_listener(symbol):
+    max_retries = 5
+    base_delay = 1
+    
+    for attempt in range(max_retries):
+        try:
+            uri = f"wss://stream.binance.com:9443/ws/{symbol}@trade"
+            
+            async with websockets.connect(uri) as websocket:
+                print(f"✅ Connected to {symbol} stream")
+                
+                while True:
+                    try:
+                        message = await asyncio.wait_for(
+                            websocket.recv(), 
+                            timeout=30  # Detect stale connections
+                        )
+                        process_message(message)
+                        
+                    except asyncio.TimeoutError:
+                        # Send ping to keep connection alive
+                        await websocket.ping()
+                        continue
+                        
+        except websockets.exceptions.ConnectionClosed:
+            print(f"⚠️ Connection closed for {symbol}, reconnecting...")
+            
+        except Exception as e:
+            print(f"❌ Error: {e}")
+        
+        # Exponential backoff before reconnecting
+        delay = base_delay * (2 ** attempt)
+        print(f"Reconnecting in {delay}s...")
+        await asyncio.sleep(delay)
+    
+    print(f"❌ Failed to connect to {symbol} after {max_retries} attempts")
+\end{lstlisting}
+
+\subsubsection{Tasks and Resource Management}
+
+\begin{lstlisting}[caption={Proper Task Cleanup}]
+async def managed_trading_session(symbols):
+    """Ensure proper cleanup of async tasks"""
+    
+    # Create tasks
+    tasks = []
+    for symbol in symbols:
+        task = asyncio.create_task(
+            monitor_symbol(symbol),
+            name=f"monitor-{symbol}"
+        )
+        tasks.append(task)
+    
+    try:
+        # Wait for tasks or until interrupted
+        await asyncio.gather(*tasks)
+        
+    except KeyboardInterrupt:
+        print("\n⚠️ Shutdown signal received")
+        
+    finally:
+        # Cleanup: cancel all tasks properly
+        for task in tasks:
+            if not task.done():
+                task.cancel()
+        
+        # Wait for tasks to finish cleanup
+        await asyncio.gather(*tasks, return_exceptions=True)
+        print("✅ All tasks cleaned up")
+\end{lstlisting}
+
+\subsection{Performance Comparison}
+
+\begin{center}
+\begin{tabular}{|l|c|c|c|}
+\hline
+\textbf{Operation} & \textbf{Sync Time} & \textbf{Async Time} & \textbf{Improvement} \\
+\hline
+10 WebSocket connections & 10.0s & 1.0s & 10x \\
+20 REST API calls & 4.0s & 0.3s & 13x \\
+Order book updates (100 symbols) & 5.0s & 0.5s & 10x \\
+Historical data fetch (10 pairs) & 3.0s & 0.4s & 7.5x \\
+\hline
+\end{tabular}
+\end{center}
+
+\begin{tipbox}{Real-World Impact}
+For a trading bot monitoring 20 symbols with both trade streams and order book updates:
+\begin{itemize}
+    \item \textbf{Synchronous:} ~40 WebSocket connections blocked sequentially
+    \item \textbf{Asynchronous:} All connections managed in a single thread
+    \item \textbf{Result:} Lower latency, lower memory usage, simpler code
+\end{itemize}
+\end{tipbox}
+
+\subsection{Summary: Async in Trading}
+
+\begin{infobox}{Key Takeaways}
+\begin{itemize}
+    \item Async is ideal for \textbf{I/O-bound} trading operations (WebSockets, REST API calls)
+    \item It enables \textbf{concurrent} operations without multithreading complexity
+    \item Perfect for monitoring \textbf{multiple symbols} simultaneously
+    \item Reduces latency by \textbf{overlapping wait times}
+    \item Essential for \textbf{real-time} trading applications
+\end{itemize}
+\end{infobox}
+
+\begin{lstlisting}[caption={Quick Reference: Async Patterns}]
+# Pattern 1: Single async task
+async def task(): await something()
+
+# Pattern 2: Multiple concurrent tasks
+tasks = [task1(), task2()]
+results = await asyncio.gather(*tasks)
+
+# Pattern 3: Producer/Consumer with queues
+queue = asyncio.Queue()
+producer = asyncio.create_task(produce(queue))
+consumer = asyncio.create_task(consume(queue))
+
+# Pattern 4: Timeout protection
+try:
+    result = await asyncio.wait_for(task(), timeout=5)
+except asyncio.TimeoutError:
+    print("Task took too long!")
+\end{lstlisting}
+
+\end{document}
